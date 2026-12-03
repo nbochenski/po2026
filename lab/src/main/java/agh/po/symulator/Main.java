@@ -10,13 +10,24 @@ public class Main {
         Samochód auto = new Samochód(silnik, skrzynia, pozycja);
 
         auto.włącz();
-        auto.wyświetlStan();
+        silnik.zwiekszObroty(1800); // np. 2000 obr/min
 
         sprzęgło.wciśnij();
         skrzynia.zwiększBieg();
         sprzęgło.zwolnij();
-        pozycja.aktualizujPozycję(15.0, 20.0);
+
+        Pozycja cel = new Pozycja(10.0, 0.0);
+        double dt = 0.1; // 100 ms
+
+        auto.jedzDoCelu(cel, dt);
         auto.wyświetlStan();
+
+        // Sprawdzenie wyjątku przy zmianie biegu bez wciśniętego sprzęgła
+        try {
+            skrzynia.zwiększBieg();
+        } catch (IllegalStateException e) {
+            System.out.println("Złapano oczekiwany wyjątek: " + e.getMessage());
+        }
 
         auto.wyłącz();
         auto.wyświetlStan();

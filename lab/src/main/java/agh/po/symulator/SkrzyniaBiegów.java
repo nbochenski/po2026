@@ -16,7 +16,7 @@ public class SkrzyniaBiegów extends Komponent{
 
     public void zwiększBieg() {
         if(!sprzęgło.isStanSprzęgła()){
-            throw new IllegalStateException("nie moge zmienić biegu bez wcisnietego sprzęgła")
+            throw new IllegalStateException("nie moge zmienić biegu bez wcisnietego sprzęgła");
         }
         if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg++;
@@ -25,7 +25,7 @@ public class SkrzyniaBiegów extends Komponent{
     }
     public void zmniejszBieg() {
         if (!sprzęgło.isStanSprzęgła()){
-            throw new IllegalStateException("nie moge zmienić biegu bez wcisnietego sprzęgła")
+            throw new IllegalStateException("nie moge zmienić biegu bez wcisnietego sprzęgła");
         }
         if (aktualnyBieg > 0) {
             aktualnyBieg--;

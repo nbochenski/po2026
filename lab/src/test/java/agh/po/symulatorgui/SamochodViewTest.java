@@ -1,0 +1,2 @@
+package agh.po.symulatorgui;
+

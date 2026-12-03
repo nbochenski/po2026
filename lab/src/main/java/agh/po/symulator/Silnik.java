@@ -34,4 +34,7 @@ public class Silnik extends Komponent{
     public void zmniejszObroty(int delta){
         ustawObroty(this.obroty - delta);
     }
+    public int getMaxObroty() {
+        return maxObroty;
+    }
 }

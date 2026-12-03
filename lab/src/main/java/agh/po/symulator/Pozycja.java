@@ -36,14 +36,15 @@ public class Pozycja {
             return this;
         }
 
-        double krok = v * dt;
+        double krok = Math.abs(v) * dt;
+        double znak = Math.signum(v); // +1.0 do przodu, -1.0 do tylu
 
-        if (krok >= dystans) {
+        if (znak > 0 && krok >= dystans) {
             this.x = cel.x;
             this.y = cel.y;
         } else {
-            this.x += (dx / dystans) * krok;
-            this.y += (dy / dystans) * krok;
+            this.x += (dx / dystans) * krok * znak;
+            this.y += (dy / dystans) * krok * znak;
         }
         return this;
 

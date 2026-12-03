@@ -22,7 +22,12 @@ public class Samochód{
         double A = 0.02; // stały współczynnik ze zdjęcia prowadzącego
         return silnik.getObroty() * skrzynia.getAktPrzelozenie() * A;
     }
-    public void jedzDoCelu(P)
+    public Pozycja getPozycja() {
+        return pozycja;
+    }
+    public void jedzDoCelu(Pozycja cel, double dt) {
+        pozycja.move(dt, getAktPredkosc(), cel);
+    }
 
     public void wyświetlStan() {
         System.out.println("Obroty silnika: " + silnik.getObroty());
