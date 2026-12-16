@@ -12,7 +12,6 @@ import javafx.scene.layout.Pane;
 
 public class SamochodController {
 
-    // Pola powiązane z FXML
     @FXML private TextField modelTextField;
     @FXML private TextField registrationTextField;
     @FXML private TextField weightTextField;
@@ -38,31 +37,34 @@ public class SamochodController {
     @FXML private Pane mapPane;
     @FXML private ImageView carImageView;
 
-    // Lista samochodów i aktualnie wybrany pojazd
     private ObservableList<Samochód> samochody = FXCollections.observableArrayList();
     private Samochód samochod;
 
     @FXML
     public void initialize() {
-        // TODO: Dopasuj tworzenie obiektów do swoich konstruktorów z Lab8!
-        Silnik silnik1 = new Silnik("1.6 MPI", 5000, 150, 6000);
-        SkrzyniaBiegów skrzynia1 = new SkrzyniaBiegów("Manual 5", 3000, 50, 5);
-        Sprzęgło sprzeglo1 = new Sprzęgło("Sprzeglo standard", 1000, 15);
-        Samochód s1 = new Samochód(silnik1, skrzynia1, sprzeglo1, "Fiat Tipo", "KR 12345", 1200, new Pozycja(20, 20));
 
-        Silnik silnik2 = new Silnik("2.0 TDI", 8000, 180, 5000);
-        SkrzyniaBiegów skrzynia2 = new SkrzyniaBiegów("Manual 6", 4500, 60, 6);
-        Sprzęgło sprzeglo2 = new Sprzęgło("Sprzeglo sport", 1800, 18);
-        Samochód s2 = new Samochód(silnik2, skrzynia2, sprzeglo2, "Audi A4", "KR 67890", 1500, new Pozycja(100, 80));
+        Silnik silnik1 = new Silnik("Nissan", "GT-R R34 2.6 Twin-Turbo", 8000);
+        Sprzęgło sprzeglo1 = new Sprzęgło("Nismo", "Twin Plate Sport");
+        SkrzyniaBiegów skrzynia1 = new SkrzyniaBiegów("Getrag", "Manual 6", 6, sprzeglo1);
+        Samochód s1 = new Samochód(silnik1, skrzynia1, new Pozycja(60, 140));
 
-        samochody.addAll(s1, s2);
+        Silnik silnik2 = new Silnik("Lexus", "LFA 4.8 V10", 9000);
+        Sprzęgło sprzeglo2 = new Sprzęgło("Aisin", "Sport Single Plate");
+        SkrzyniaBiegów skrzynia2 = new SkrzyniaBiegów("Aisin", "ASG 6", 6, sprzeglo2);
+        Samochód s2 = new Samochód(silnik2, skrzynia2, new Pozycja(150, 50));
+
+        Silnik silnik3 = new Silnik("Honda", "NSX 3.2 V6 VTEC", 8000);
+        Sprzęgło sprzeglo3 = new Sprzęgło("Exedy", "Racing Dual");
+        SkrzyniaBiegów skrzynia3 = new SkrzyniaBiegów("Honda", "Manual 6", 6, sprzeglo3);
+        Samochód s3 = new Samochód(silnik3, skrzynia3, new Pozycja(240, 120));
+
+
+        samochody.addAll(s1, s2, s3);
         carComboBox.setItems(samochody);
 
-        // Wybór pierwszego auta na start
         carComboBox.getSelectionModel().selectFirst();
         samochod = carComboBox.getSelectionModel().getSelectedItem();
 
-        // Reakcja na zmianę wyboru w ComboBox
         carComboBox.setOnAction(event -> {
             samochod = carComboBox.getSelectionModel().getSelectedItem();
             refresh();
@@ -77,45 +79,46 @@ public class SamochodController {
             return;
         }
 
-        // Samochód (TODO: sprawdź nazwy swoich getterów w klasie Samochód)
-        modelTextField.setText(samochod.getModel());
-        registrationTextField.setText(samochod.getNrRejestr());
-        weightTextField.setText(String.valueOf(samochod.getWaga()));
-        speedTextField.setText(String.valueOf(samochod.getAktPredkosc()));
-        carStateTextField.setText(samochod.isStanWlaczenia() ? "Włączony" : "Wyłączony");
-
-        // Skrzynia biegów
-        SkrzyniaBiegów skrzynia = samochod.getSkrzynia();
-        gearboxNameTextField.setText(skrzynia.getNazwa());
-        gearboxPriceTextField.setText(String.valueOf(skrzynia.getCena()));
-        gearboxWeightTextField.setText(String.valueOf(skrzynia.getWaga()));
-        gearTextField.setText(String.valueOf(skrzynia.getAktBieg()));
-
-        // Silnik
         Silnik silnik = samochod.getSilnik();
-        engineNameTextField.setText(silnik.getNazwa());
-        enginePriceTextField.setText(String.valueOf(silnik.getCena()));
-        engineWeightTextField.setText(String.valueOf(silnik.getWaga()));
+        SkrzyniaBiegów skrzynia = samochod.getSkrzynia();
+        Sprzęgło sprzeglo = skrzynia.getSprzęgło();
+
+        //samochód
+        modelTextField.setText(silnik.getProducent() + " " + silnik.getModel());
+        registrationTextField.setText("KR 12345");
+        weightTextField.setText("-");
+        speedTextField.setText(String.format("%.1f", samochod.getAktPredkosc()));
+        carStateTextField.setText(silnik.getObroty() > 0 ? "Włączony" : "Wyłączony");
+
+        //skrzynia biegów
+        gearboxNameTextField.setText(skrzynia.getProducent());
+        gearboxPriceTextField.setText(skrzynia.getModel());
+        gearboxWeightTextField.setText("-");
+        gearTextField.setText(String.valueOf(skrzynia.getAktualnyBieg()));
+
+        //silnik
+        engineNameTextField.setText(silnik.getProducent());
+        enginePriceTextField.setText(silnik.getModel());
+        engineWeightTextField.setText("-");
         rpmTextField.setText(String.valueOf(silnik.getObroty()));
 
-        // Sprzęgło
-        Sprzęgło sprzeglo = samochod.getSprzeglo();
-        clutchNameTextField.setText(sprzeglo.getNazwa());
-        clutchPriceTextField.setText(String.valueOf(sprzeglo.getCena()));
-        clutchWeightTextField.setText(String.valueOf(sprzeglo.getWaga()));
-        clutchStateTextField.setText(sprzeglo.isStanSprzegla() ? "Wciśnięte" : "Zwolnione");
+        // sprzęgło
+        clutchNameTextField.setText(sprzeglo.getProducent());
+        clutchPriceTextField.setText(sprzeglo.getModel());
+        clutchWeightTextField.setText("-");
+        clutchStateTextField.setText(sprzeglo.isStanSprzęgła() ? "Wciśnięte" : "Zwolnione");
 
-        // Pozycja ikony na mapie
+        //pozycja ikony na mapie
         carImageView.setTranslateX(samochod.getPozycja().getX());
         carImageView.setTranslateY(samochod.getPozycja().getY());
     }
 
-    // --- OBSŁUGA PRZYCISKÓW ---
+    //obsluga przyciskow
 
     @FXML
     private void onStartButton() {
         if (samochod != null) {
-            samochod.wlacz();
+            samochod.włącz();
             refresh();
         }
     }
@@ -123,7 +126,7 @@ public class SamochodController {
     @FXML
     private void onStopButton() {
         if (samochod != null) {
-            samochod.wylacz();
+            samochod.wyłącz();
             refresh();
         }
     }
@@ -132,7 +135,7 @@ public class SamochodController {
     private void onGearUpButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zwiekszBieg();
+            samochod.getSkrzynia().zwiększBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
@@ -153,7 +156,7 @@ public class SamochodController {
     @FXML
     private void onThrottleUpButton() {
         if (samochod != null) {
-            samochod.getSilnik().zwiekszObroty(); // TODO: dopasuj nazwę metody (np. dodajGazu)
+            samochod.getSilnik().zwiekszObroty(200);
             refresh();
         }
     }
@@ -161,7 +164,7 @@ public class SamochodController {
     @FXML
     private void onThrottleDownButton() {
         if (samochod != null) {
-            samochod.getSilnik().zmniejszObroty(); // TODO: dopasuj nazwę metody (np. ujmijGazu)
+            samochod.getSilnik().zwiekszObroty(-200);
             refresh();
         }
     }
@@ -169,7 +172,7 @@ public class SamochodController {
     @FXML
     private void onPressClutchButton() {
         if (samochod != null) {
-            samochod.getSprzeglo().wcisnij();
+            samochod.getSkrzynia().getSprzęgło().wciśnij();
             refresh();
         }
     }
@@ -177,12 +180,11 @@ public class SamochodController {
     @FXML
     private void onReleaseClutchButton() {
         if (samochod != null) {
-            samochod.getSprzeglo().zwolnij();
+            samochod.getSkrzynia().getSprzęgło().zwolnij();
             refresh();
         }
     }
 
-    // Usuwanie samochodu z listy
     @FXML
     private void onRemoveCarButton() {
         if (samochod != null) {

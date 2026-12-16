@@ -36,4 +36,17 @@ public class Samochód{
         System.out.println("Pozycja: " + pozycja.getPozycja());
         System.out.println("Aktualna prędkość: " + getAktPredkosc() + " km/h");
     }
+    public Silnik getSilnik() {
+        return silnik;
+    }
+
+    public SkrzyniaBiegów getSkrzynia() {
+        return skrzynia;
+    }
+
+    @Override
+    public String toString() {
+        return silnik.getProducent() + " " + silnik.getModel();
+    }
+
 }
