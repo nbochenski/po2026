@@ -49,6 +49,11 @@ public class Pozycja {
         return this;
 
     }
+    // spr. czy samochod dotarl do celu i zatrzymuje ruch
+    public boolean rowna(Pozycja inna) {
+        if (inna == null) return false;
+        return Math.abs(this.x - inna.x) < 0.5 && Math.abs(this.y - inna.y) < 0.5;
+    }
 
     public String getPozycja(){
         return "(" + this.x + ","+ this.y + ")";

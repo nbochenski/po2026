@@ -1,6 +1,6 @@
 package agh.po.symulator;
 
-public class Samochód{
+public class Samochód extends Thread {
     private Silnik silnik;
     private SkrzyniaBiegów skrzynia;
     private Pozycja pozycja;
@@ -9,14 +9,18 @@ public class Samochód{
         this.silnik = silnik;
         this.skrzynia = skrzynia;
         this.pozycja = pozycja;
+        setDaemon(true);
+        start();
     }
 
     public void włącz() {
         silnik.uruchom();
+        notifyListeners();
     }
     public void wyłącz() {
         silnik.zatrzymaj();
         skrzynia.zerujBieg();
+        notifyListeners();
     }
     public double getAktPredkosc() {
         double A = 0.02; // stały współczynnik ze zdjęcia prowadzącego
@@ -47,6 +51,78 @@ public class Samochód{
     @Override
     public String toString() {
         return silnik.getProducent() + " " + silnik.getModel();
+    }
+    //
+    private final java.util.List<SamochodListener> listeners = new java.util.ArrayList<>();
+    private volatile Pozycja cel;
+
+    public void addListener(SamochodListener l) {
+        listeners.add(l);
+    }
+
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
+    }
+
+    public void jedzDo(Pozycja nowyCel) {
+        this.cel = nowyCel;
+    }
+
+    @Override
+    public void run() {
+        double dt = 0.1;
+        while (true) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !pozycja.rowna(docelowa)) {
+                pozycja.move(dt, getAktPredkosc(), docelowa);
+                notifyListeners();
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+    }
+
+    public void zwiekszBieg() throws Exception {
+        skrzynia.zwiększBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() throws Exception {
+        skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void zwiekszObroty(int delta) {
+        silnik.zwiekszObroty(delta);
+        notifyListeners();
+    }
+
+    public void wcisnijSprzeglo() {
+        skrzynia.getSprzęgło().wciśnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        skrzynia.getSprzęgło().zwolnij();
+        notifyListeners();
+    }
+    private String nrRejestr = "KR 12345";
+
+    public String getNrRejestr() {
+        return nrRejestr;
+    }
+
+    public void setNrRejestr(String nrRejestr) {
+        this.nrRejestr = nrRejestr;
     }
 
 }

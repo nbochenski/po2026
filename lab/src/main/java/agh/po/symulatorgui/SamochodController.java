@@ -1,6 +1,7 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.*;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -9,8 +10,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.scene.effect.ColorAdjust;
 
-public class SamochodController {
+
+public class SamochodController implements SamochodListener {
 
     @FXML private TextField modelTextField;
     @FXML private TextField registrationTextField;
@@ -47,30 +50,48 @@ public class SamochodController {
         Sprzęgło sprzeglo1 = new Sprzęgło("Nismo", "Twin Plate Sport");
         SkrzyniaBiegów skrzynia1 = new SkrzyniaBiegów("Getrag", "Manual 6", 6, sprzeglo1);
         Samochód s1 = new Samochód(silnik1, skrzynia1, new Pozycja(60, 140));
+        s1.setNrRejestr("KR 34GTR");
 
         Silnik silnik2 = new Silnik("Lexus", "LFA 4.8 V10", 9000);
         Sprzęgło sprzeglo2 = new Sprzęgło("Aisin", "Sport Single Plate");
         SkrzyniaBiegów skrzynia2 = new SkrzyniaBiegów("Aisin", "ASG 6", 6, sprzeglo2);
         Samochód s2 = new Samochód(silnik2, skrzynia2, new Pozycja(150, 50));
+        s2.setNrRejestr("KR 10LFA");
 
         Silnik silnik3 = new Silnik("Honda", "NSX 3.2 V6 VTEC", 8000);
         Sprzęgło sprzeglo3 = new Sprzęgło("Exedy", "Racing Dual");
         SkrzyniaBiegów skrzynia3 = new SkrzyniaBiegów("Honda", "Manual 6", 6, sprzeglo3);
         Samochód s3 = new Samochód(silnik3, skrzynia3, new Pozycja(240, 120));
-
+        s3.setNrRejestr("KR 92NSX");
 
         samochody.addAll(s1, s2, s3);
         carComboBox.setItems(samochody);
 
+        carComboBox.setOnAction(event ->
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
+
         carComboBox.getSelectionModel().selectFirst();
-        samochod = carComboBox.getSelectionModel().getSelectedItem();
+        ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
 
-        carComboBox.setOnAction(event -> {
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
-            refresh();
+        // Kliknięcie myszka na mapie ustawia cel
+        mapPane.setOnMouseClicked(event -> {
+            if (samochod != null) {
+                Pozycja cel = new Pozycja(event.getX(), event.getY());
+                samochod.jedzDo(cel);
+            }
         });
+    }
 
+    private void ustawAktywny(Samochód nowy) {
+        if (samochod != null) samochod.removeListener(this);
+        samochod = nowy;
+        if (samochod != null) samochod.addListener(this);
         refresh();
+    }
+
+    @Override
+    public void update() {
+        Platform.runLater(() -> refresh());
     }
 
     private void refresh() {
@@ -83,106 +104,99 @@ public class SamochodController {
         SkrzyniaBiegów skrzynia = samochod.getSkrzynia();
         Sprzęgło sprzeglo = skrzynia.getSprzęgło();
 
-        //samochód
         modelTextField.setText(silnik.getProducent() + " " + silnik.getModel());
         registrationTextField.setText("KR 12345");
         weightTextField.setText("-");
         speedTextField.setText(String.format("%.1f", samochod.getAktPredkosc()));
         carStateTextField.setText(silnik.getObroty() > 0 ? "Włączony" : "Wyłączony");
 
-        //skrzynia biegów
         gearboxNameTextField.setText(skrzynia.getProducent());
         gearboxPriceTextField.setText(skrzynia.getModel());
         gearboxWeightTextField.setText("-");
         gearTextField.setText(String.valueOf(skrzynia.getAktualnyBieg()));
 
-        //silnik
         engineNameTextField.setText(silnik.getProducent());
         enginePriceTextField.setText(silnik.getModel());
         engineWeightTextField.setText("-");
         rpmTextField.setText(String.valueOf(silnik.getObroty()));
 
-        // sprzęgło
         clutchNameTextField.setText(sprzeglo.getProducent());
         clutchPriceTextField.setText(sprzeglo.getModel());
         clutchWeightTextField.setText("-");
         clutchStateTextField.setText(sprzeglo.isStanSprzęgła() ? "Wciśnięte" : "Zwolnione");
 
-        //pozycja ikony na mapie
         carImageView.setTranslateX(samochod.getPozycja().getX());
         carImageView.setTranslateY(samochod.getPozycja().getY());
+
+        //zmiana koloru auta w zależności od marki
+        ColorAdjust kolorAuta = new ColorAdjust();
+        String producent = silnik.getProducent().toLowerCase();
+
+        if (producent.contains("nissan")) {
+            kolorAuta.setHue(0.0);
+        } else if (producent.contains("lexus")) {
+            kolorAuta.setHue(-0.85); //zloty
+        } else if (producent.contains("honda")) {
+            kolorAuta.setHue(0.65); //czerwony
+        } else {
+            kolorAuta.setHue(-0.4); //zielony
+        }
+
+        carImageView.setEffect(kolorAuta);
+        registrationTextField.setText(samochod.getNrRejestr());
+
     }
 
-    //obsluga przyciskow
+    //przyciski
 
     @FXML
     private void onStartButton() {
-        if (samochod != null) {
-            samochod.włącz();
-            refresh();
-        }
+        if (samochod != null) samochod.włącz();
     }
 
     @FXML
     private void onStopButton() {
-        if (samochod != null) {
-            samochod.wyłącz();
-            refresh();
-        }
+        if (samochod != null) samochod.wyłącz();
     }
 
     @FXML
     private void onGearUpButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zwiększBieg();
+            samochod.zwiekszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onGearDownButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zmniejszBieg();
+            samochod.zmniejszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onThrottleUpButton() {
-        if (samochod != null) {
-            samochod.getSilnik().zwiekszObroty(200);
-            refresh();
-        }
+        if (samochod != null) samochod.zwiekszObroty(200);
     }
 
     @FXML
     private void onThrottleDownButton() {
-        if (samochod != null) {
-            samochod.getSilnik().zwiekszObroty(-200);
-            refresh();
-        }
+        if (samochod != null) samochod.zwiekszObroty(-200);
     }
 
     @FXML
     private void onPressClutchButton() {
-        if (samochod != null) {
-            samochod.getSkrzynia().getSprzęgło().wciśnij();
-            refresh();
-        }
+        if (samochod != null) samochod.wcisnijSprzeglo();
     }
 
     @FXML
     private void onReleaseClutchButton() {
-        if (samochod != null) {
-            samochod.getSkrzynia().getSprzęgło().zwolnij();
-            refresh();
-        }
+        if (samochod != null) samochod.zwolnijSprzeglo();
     }
 
     @FXML
@@ -191,11 +205,10 @@ public class SamochodController {
             samochody.remove(samochod);
             if (!samochody.isEmpty()) {
                 carComboBox.getSelectionModel().selectFirst();
-                samochod = carComboBox.getSelectionModel().getSelectedItem();
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
             } else {
-                samochod = null;
+                ustawAktywny(null);
             }
-            refresh();
         }
     }
 
@@ -226,4 +239,30 @@ public class SamochodController {
         clutchWeightTextField.clear();
         clutchStateTextField.clear();
     }
+    @FXML
+    private void onAddCarButton() throws java.io.IOException {
+        javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                getClass().getResource("dodaj-samochod-view.fxml"));
+        javafx.stage.Stage stage = new javafx.stage.Stage();
+        stage.setScene(new javafx.scene.Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        DodajSamochodController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
+    }
+
+    public void dodajSamochod(Samochód nowy) {
+        samochody.add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        ustawAktywny(nowy);
+    }
+    public boolean czyRejestracjaIstnieje(String nrRejestr) {
+        for (Samochód s : samochody) {
+            if (s.getNrRejestr().equalsIgnoreCase(nrRejestr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
